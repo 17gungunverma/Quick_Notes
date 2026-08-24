@@ -6,35 +6,109 @@ function loadNotes() {
   return savedNotes ? JSON.parse(savedNotes) : []
 }
 
+// function saveNote(event) {
+//   event.preventDefault()
+
+//   const title = document.getElementById('noteTitle').value.trim();
+//   const content = document.getElementById('noteContent').value.trim();
+
+//   if(editingNoteId) {
+//     // Update existing Note
+
+//     const noteIndex = notes.findIndex(note => note.id === editingNoteId)
+//     notes[noteIndex] = {
+//       ...notes[noteIndex],
+//       title: title,
+//       content: content
+//     }
+
+//   } else {
+//     // Add New Note
+//     notes.unshift({
+//       id: generateId(),
+//       title: title,
+//       content: content
+//     })
+//   }
+
+//   closeNoteDialog()
+//   saveNotes()
+//   renderNotes()
+// }
+
+
+function validateForm() {
+  const titleInput = document.getElementById('noteTitle');
+  const contentInput = document.getElementById('noteContent');
+  const titleError = document.getElementById('noteTitleError');
+  const contentError = document.getElementById('noteContentError');
+
+  let isValid = true;
+
+  // reset state
+  titleInput.classList.remove('input-error');
+  contentInput.classList.remove('input-error');
+  titleError.textContent = '';
+  contentError.textContent = '';
+
+  const title = titleInput.value.trim();
+  const content = contentInput.value.trim();
+
+  if (!title) {
+    titleError.textContent = 'Title is required.';
+    titleInput.classList.add('input-error');
+    isValid = false;
+  } else if (title.length > 80) {
+    titleError.textContent = 'Title must be 80 characters or fewer.';
+    titleInput.classList.add('input-error');
+    isValid = false;
+  }
+
+  if (!content) {
+    contentError.textContent = 'Content is required.';
+    contentInput.classList.add('input-error');
+    isValid = false;
+  } else if (content.length > 2000) {
+    contentError.textContent = 'Content must be 2000 characters or fewer.';
+    contentInput.classList.add('input-error');
+    isValid = false;
+  }
+
+  return isValid;
+}
+
 function saveNote(event) {
-  event.preventDefault()
+  event.preventDefault();
+
+  if (!validateForm()) {
+    return;
+  }
 
   const title = document.getElementById('noteTitle').value.trim();
   const content = document.getElementById('noteContent').value.trim();
 
-  if(editingNoteId) {
+  if (editingNoteId) {
     // Update existing Note
-
-    const noteIndex = notes.findIndex(note => note.id === editingNoteId)
+    const noteIndex = notes.findIndex(note => note.id === editingNoteId);
     notes[noteIndex] = {
       ...notes[noteIndex],
       title: title,
       content: content
-    }
-
+    };
   } else {
     // Add New Note
     notes.unshift({
       id: generateId(),
       title: title,
       content: content
-    })
+    });
   }
 
-  closeNoteDialog()
-  saveNotes()
-  renderNotes()
+  closeNoteDialog();
+  saveNotes();
+  renderNotes();
 }
+
 
 function generateId() {
   return Date.now().toString()
@@ -143,3 +217,4 @@ document.addEventListener('DOMContentLoaded', function() {
     }
   })
 })
+
